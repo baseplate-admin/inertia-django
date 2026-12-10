@@ -53,10 +53,31 @@ class V3PropsCompatibilityTestCase(InertiaTestCase):
         self.assertEqual(
             page["scrollProps"]["players"],
             {
-                "pageName": "page",
+                "pageName": "players_page",
                 "previousPage": None,
                 "nextPage": 2,
                 "currentPage": 1,
+                "reset": False,
+            },
+        )
+
+    def test_django_paginator_last_page_supports_prepend(self):
+        page = self.inertia.get(
+            "/v3/scroll/?players_page=2",
+            HTTP_X_INERTIA_PARTIAL_COMPONENT="TestComponent",
+            HTTP_X_INERTIA_PARTIAL_DATA="players",
+            HTTP_X_INERTIA_INFINITE_SCROLL_MERGE_INTENT="prepend",
+        ).json()
+
+        self.assertEqual(page["props"], {"players": ["Alex"]})
+        self.assertEqual(page["prependProps"], ["players"])
+        self.assertEqual(
+            page["scrollProps"]["players"],
+            {
+                "pageName": "players_page",
+                "previousPage": 1,
+                "nextPage": None,
+                "currentPage": 2,
                 "reset": False,
             },
         )

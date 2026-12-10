@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.http.response import HttpResponse
 from django.shortcuts import redirect
 from django.utils.decorators import decorator_from_middleware
@@ -16,6 +17,7 @@ from inertia import (
     preserve_fragment,
     render,
     scroll,
+    scroll_page,
     share,
 )
 from inertia.http import (
@@ -293,17 +295,9 @@ def v3_merge_props_test(request):
 
 @inertia("TestComponent")
 def v3_scroll_test(request):
-    return {
-        "players": scroll(
-            lambda: ["Brian", "Brandon"],
-            {
-                "pageName": "page",
-                "previousPage": None,
-                "nextPage": 2,
-                "currentPage": 1,
-            },
-        )
-    }
+    paginator = Paginator(["Brian", "Brandon", "Alex"], 2)
+    page = paginator.get_page(request.GET.get("players_page"))
+    return {"players": scroll_page(page, page_name="players_page")}
 
 
 @inertia("TestComponent")

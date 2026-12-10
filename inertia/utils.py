@@ -2,6 +2,7 @@ import warnings
 from datetime import datetime, timedelta
 from typing import Any
 
+from django.core.paginator import Page
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
 from django.db.models.query import QuerySet
@@ -129,3 +130,26 @@ def scroll(
         "currentPage": metadata["currentPage"],
     }
     return ScrollProp(prop, normalized, wrapper=wrapper, defer=defer, group=group)
+
+
+def scroll_page(
+    page: Page[Any],
+    *,
+    page_name: str = "page",
+    defer: bool = False,
+    group: str = "default",
+) -> ScrollProp:
+    """Use a Django paginator page as an Inertia infinite-scroll prop."""
+    return scroll(
+        lambda: list(page),
+        {
+            "pageName": page_name,
+            "previousPage": page.previous_page_number()
+            if page.has_previous()
+            else None,
+            "nextPage": page.next_page_number() if page.has_next() else None,
+            "currentPage": page.number,
+        },
+        defer=defer,
+        group=group,
+    )

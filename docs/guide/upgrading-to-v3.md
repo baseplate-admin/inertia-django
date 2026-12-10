@@ -99,6 +99,21 @@ Pass `fresh=True` when a once prop must be resolved on every response.
 
 `merge()` supports append/prepend paths and record matching. `deep_merge()` merges nested objects and lists recursively. `scroll()` supplies the pagination metadata used by Inertia's infinite-scroll components.
 
+If you already have a Django paginator page, use `scroll_page()` to derive the metadata.
+Read the page number from the same query parameter you pass as `page_name`.
+
+```python
+from django.core.paginator import Paginator
+from inertia import scroll_page
+
+players = Player.objects.order_by("pk").values("id", "name")
+page = Paginator(players, 25).get_page(request.GET.get("players_page"))
+props = {"players": scroll_page(page, page_name="players_page")}
+```
+
+A Django `ListView` can also pass its `page_obj` and `page_kwarg`. Inertia uses
+the URL's query string to request more pages, so use a query parameter for the page number.
+
 ```python
 from inertia import deep_merge, merge, scroll
 
