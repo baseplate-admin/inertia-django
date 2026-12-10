@@ -36,6 +36,16 @@ INERTIA_SESSION_PRESERVE_FRAGMENT = "_inertia_preserve_fragment"
 INERTIA_TEMPLATE = "inertia.html"
 INERTIA_SSR_TEMPLATE = "inertia_ssr.html"
 SKIP_PROP = object()
+PAGE_VARY_HEADERS = (
+    "X-Inertia",
+    "X-Inertia-Version",
+    "X-Inertia-Partial-Component",
+    "X-Inertia-Partial-Data",
+    "X-Inertia-Partial-Except",
+    "X-Inertia-Except-Once-Props",
+    "X-Inertia-Reset",
+    "X-Inertia-Infinite-Scroll-Merge-Intent",
+)
 
 
 class InertiaRequest(HttpRequest):
@@ -451,7 +461,15 @@ class InertiaResponse(BaseInertiaResponseMixin, HttpResponse):
                 headers=_headers,
                 **kwargs,
             )
-        patch_vary_headers(self, ("X-Inertia",))
+        patch_vary_headers(self, PAGE_VARY_HEADERS)
+
+    def __getstate__(self) -> dict[str, Any]:
+        # Django's page cache stores the rendered response. The request and
+        # prop callbacks are only needed during rendering and may not pickle.
+        state = self.__dict__.copy()
+        for key in ("request", "props", "template_data"):
+            state.pop(key, None)
+        return state
 
 
 def render(

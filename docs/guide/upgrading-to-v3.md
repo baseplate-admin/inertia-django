@@ -148,7 +148,14 @@ The client receives:
 
 Fragment redirects are sent as `409 Conflict` responses with `X-Inertia-Redirect`, allowing the client to preserve the complete destination URL. Asset-version refreshes apply to `GET` visits only.
 
-All HTML and JSON Inertia responses now vary on `X-Inertia`. Review any reverse-proxy or CDN cache configuration so it honors the `Vary` header.
+HTML and JSON Inertia page responses vary on `X-Inertia`, as well as the
+protocol headers that select partial props, once props, scroll behavior, and
+the requested asset version. Django's page cache honors these variants. Make
+sure your reverse proxy or CDN honors `Vary` too.
+
+Apply full-page caching only to views whose rendered props and flash data can
+be shared across requests. Use Django's private or no-cache controls where a
+page depends on the current user or session.
 
 ## Verify the upgrade
 
