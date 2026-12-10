@@ -26,6 +26,10 @@ from inertia.http import (
 )
 
 
+def v3_not_found_test(request):
+    return render(request, "Error", {"status": 404}, status=404)
+
+
 class ShareMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response

@@ -38,6 +38,7 @@ urlpatterns = [
     # Infinite scroll merge intent (Inertia v3)
     path("infinite-scroll/", views.infinite_scroll_test),
     path("v3/nested/", views.v3_nested_props_test),
+    path("v3/not-found/", views.v3_not_found_test),
     path("v3/merge/", views.v3_merge_props_test),
     path("v3/scroll/", views.v3_scroll_test),
     path("v3/deferred-scroll/", views.v3_deferred_scroll_test),
