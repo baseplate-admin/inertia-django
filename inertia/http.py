@@ -2,7 +2,7 @@ import logging
 from functools import wraps
 from http import HTTPStatus
 from json import dumps as json_encode
-from typing import Any, Callable
+from typing import Any, Callable, Mapping
 
 from django.contrib.messages import get_messages
 from django.core.exceptions import ImproperlyConfigured
@@ -304,15 +304,14 @@ class BaseInertiaResponseMixin:
     template_data: dict[str, Any]
 
     def page_data(self) -> dict[str, Any]:
-        clear_history = self.request.session.pop(INERTIA_SESSION_CLEAR_HISTORY, False)
+        session = getattr(self.request, "session", {})
+        clear_history = session.pop(INERTIA_SESSION_CLEAR_HISTORY, False)
         if not isinstance(clear_history, bool):
             raise TypeError(
                 f"Expected bool for clear_history, got {type(clear_history).__name__}"
             )
 
-        should_preserve_fragment = self.request.session.pop(
-            INERTIA_SESSION_PRESERVE_FRAGMENT, False
-        )
+        should_preserve_fragment = session.pop(INERTIA_SESSION_PRESERVE_FRAGMENT, False)
         if not isinstance(should_preserve_fragment, bool):
             raise TypeError(
                 f"Expected bool for preserve_fragment, got {type(should_preserve_fragment).__name__}"
@@ -459,8 +458,18 @@ def render(
     component: str,
     props: dict[str, Any] | None = None,
     template_data: dict[str, Any] | None = None,
+    *,
+    status: int = HTTPStatus.OK,
+    headers: Mapping[str, str] | None = None,
 ) -> InertiaResponse:
-    return InertiaResponse(request, component, props or {}, template_data or {})
+    return InertiaResponse(
+        request,
+        component,
+        props,
+        template_data,
+        headers=dict(headers) if headers is not None else None,
+        status=status,
+    )
 
 
 def location(location: str) -> HttpResponse:

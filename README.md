@@ -172,6 +172,26 @@ def external():
 It will generate a `409 Conflict` response and include the destination URL in the `X-Inertia-Location` header.
 When this response is received client-side, Inertia will automatically perform a `window.location = url` visit.
 
+### Django error views
+
+Configure custom error handlers in the root URLconf and use the `status`
+argument to preserve the HTTP error code for both HTML and Inertia responses.
+
+```python
+# urls.py
+from inertia import render
+
+
+def handler404(request, exception):
+    return render(request, "Error", {"status": 404}, status=404)
+```
+
+With `DEBUG=False`, Django calls the configured 404 handler. Use
+`handler400(request, exception)`, `handler403(request, exception)`, and
+`handler500(request)` for the other standard error handlers. Keep server-error
+pages independent of services that may be unavailable. Views can also supply
+HTTP headers, for example `headers={"Retry-After": "60"}` on a 503 response.
+
 ### Optional Props
 
 On the front end, Inertia supports the concept of "partial reloads" where only the props requested
