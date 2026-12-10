@@ -145,7 +145,10 @@ via Django's `model_to_dict` method excluding the field `password`. This method 
 
 #### InertiaMeta
 
-Starting in Inertia Django v1.2, Inertia Django supports an InertiaMeta nested class. Similar to Django Rest Framework's serializers, any class (not just models) can contain an InertiaMeta class which can specify how that class should be serialized to JSON. At this time, in only supports `fields`, but this may be extended in future versions.
+An `InertiaMeta` nested class can specify which fields to serialize. The encoder
+applies the same field list to a model instance and to the model instances in a
+queryset. For a projection specific to one view, pass a queryset built with
+Django's `values()`.
 
 ```python
 class User(models.Model):

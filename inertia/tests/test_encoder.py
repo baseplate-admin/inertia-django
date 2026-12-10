@@ -78,3 +78,21 @@ class InertiaJsonEncoderTestCase(TestCase):
             self.encode(User.objects.values_list("name", flat=True)),
             self.encode([user.name]),
         )
+
+    def test_queryset_models_use_the_same_projection_as_single_models(self):
+        sport = Sport.objects.create(name="Hockey", season="Winter")
+
+        queryset = Sport.objects.all()
+        with self.assertNumQueries(1):
+            encoded = self.encode(queryset)
+
+        self.assertEqual(encoded, self.encode([sport]))
+        self.assertNotIn("season", encoded)
+
+    def test_values_queryset_uses_the_projection_from_django(self):
+        Sport.objects.create(name="Hockey", season="Winter")
+
+        self.assertEqual(
+            self.encode(Sport.objects.values("name", "season")),
+            self.encode([{"name": "Hockey", "season": "Winter"}]),
+        )

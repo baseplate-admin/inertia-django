@@ -43,10 +43,7 @@ class InertiaJsonEncoder(DjangoJSONEncoder):
         if isinstance(o, models.Model):
             return model_to_dict(o)
         if isinstance(o, QuerySet):
-            return [
-                (model_to_dict(obj) if isinstance(o.model, models.Model) else obj)
-                for obj in o
-            ]
+            return list(o)
         return super().default(o)
 
 
